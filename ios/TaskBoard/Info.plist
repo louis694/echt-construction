@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Your tasks and reminders are kept in Apple Reminders.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Your tasks and reminders are kept in Apple Reminders.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>So you can talk to add a task.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turns what you say into text, on your phone.</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>So your reminders ring like an alarm clock.</string>
+</dict>
+</plist>
