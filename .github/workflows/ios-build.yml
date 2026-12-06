@@ -36,10 +36,14 @@ jobs:
         working-directory: ios/TaskBoard
         run: |
           set -o pipefail
-          xcodebuild build -project TaskBoard.xcodeproj -target TaskBoard \
-            -sdk iphoneos -configuration Debug CODE_SIGNING_ALLOWED=NO \
+          bash -n install.sh
+          # Same route as install.sh: the shared scheme, built for a real iPhone.
+          xcodebuild build -project TaskBoard.xcodeproj -scheme TaskBoard \
+            -destination generic/platform=iOS -configuration Debug -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
+          test -d build/Build/Products/Debug-iphoneos/TaskBoard.app
 
   screenshots:
     name: Simulator screenshots

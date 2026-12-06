@@ -1,5 +1,25 @@
 # TaskBoard: get it on your iPhone
 
+## The quick way (one command)
+
+1. Plug your iPhone into the Mac with a cable. Unlock it. Tap **Trust** if it asks.
+2. On the Mac, open **Terminal** (press ⌘ Space, type `Terminal`, press Return).
+3. Paste this line and press Return:
+
+```
+cd ~ && (git -C TaskBoard-src pull -q 2>/dev/null || git clone -q --depth 1 -b claude/tradie-task-dashboard-app-sxuw4o https://github.com/louis694/echt-construction.git TaskBoard-src) && bash TaskBoard-src/ios/TaskBoard/install.sh
+```
+
+The script builds the app and puts it on your phone. If it needs you for something
+(sign in to Xcode, turn on Developer Mode, a Trust tap), it stops and says exactly what to do.
+Do that, then press ↑ and Return to run it again.
+
+**Every 7 days:** plug in, open Terminal, press ↑ and Return (or paste the line again).
+
+The manual steps below do the same thing by hand.
+
+---
+
 What you need: your Mac, your iPhone, a cable, and your Apple ID.
 The first time takes about 30–45 minutes, mostly waiting for Xcode to download.
 
