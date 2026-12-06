@@ -199,6 +199,19 @@ struct VoiceFlowView: View {
 
     private func begin() async {
         heard = ""
+        if let sample = DemoMode.confirmSample {
+            let tuesday8 = Calendar.current.nextDate(
+                after: Date(), matching: DateComponents(hour: 8, minute: 0, weekday: 3),
+                matchingPolicy: .nextTime) ?? Date()
+            title = "Call Marie"
+            category = .jobs
+            isReminder = true
+            due = sample == "time" ? tuesday8 : nil
+            needsTime = sample != "time"
+            pickedTime = needsTime ? defaultTime(on: tuesday8) : tuesday8
+            phase = .confirm
+            return
+        }
         guard Keychain.apiKey != nil else {
             phase = .failed(ParseError.noKey.errorDescription ?? "")
             return

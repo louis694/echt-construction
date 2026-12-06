@@ -23,4 +23,15 @@ enum DemoMode {
         return nil
         #endif
     }
+
+    /// "-confirm time" or "-confirm notime" opens the voice confirm screen with a sample.
+    static var confirmSample: String? {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-confirm"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+        #else
+        return nil
+        #endif
+    }
 }

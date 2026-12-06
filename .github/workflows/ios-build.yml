@@ -104,6 +104,8 @@ jobs:
           shot 3-today light -open today
           shot 4-jobs light -open jobs
           shot 5-jobs-dark dark -open jobs
+          shot 6-confirm light -confirm time
+          shot 7-confirm-notime light -confirm notime
 
       - name: Print small copies into the log
         if: always()
