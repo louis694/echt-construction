@@ -46,7 +46,27 @@ final class ReminderStore: ObservableObject {
         guard access == .granted else { return }
         setUpLists()
         await reload()
+        #if DEBUG
+        if DemoMode.isOn, allItems.isEmpty { await seedDemo() }
+        #endif
     }
+
+    #if DEBUG
+    /// Sample tasks for screenshots on the build machine. Debug builds only.
+    private func seedDemo() async {
+        let cal = Calendar.current
+        let today8 = cal.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!
+        await addTask(title: "Order timber – Smith deck", to: .jobs, makeTopThree: true)
+        await addReminder(title: "Call Marie", to: .jobs, at: today8.addingTimeInterval(86_400))
+        await addTask(title: "Pick up hinges", to: .jobs)
+        await addTask(title: "Quote bathroom reno", to: .quotes, makeTopThree: true)
+        await addReminder(title: "Chase Jones invoice", to: .money, at: Date().addingTimeInterval(7_200))
+        await addTask(title: "Lodge BAS", to: .money)
+        await addTask(title: "Renew ute rego", to: .admin, makeTopThree: true)
+        await addReminder(title: "Kids footy", to: .personal, at: cal.date(bySettingHour: 16, minute: 0, second: 0, of: today8.addingTimeInterval(2 * 86_400))!)
+        if let done = allItems.first(where: { $0.title == "Pick up hinges" }) { await toggleDone(done) }
+    }
+    #endif
 
     /// Finds or creates one Reminders list per tile.
     private func setUpLists() {

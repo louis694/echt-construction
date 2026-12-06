@@ -20,6 +20,7 @@ enum AlarmScheduler {
 
     /// Ask once, at app start. Safe to call every launch.
     static func requestPermission() async {
+        if DemoMode.isOn { return }
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             if AlarmManager.shared.authorizationState == .notDetermined {
@@ -32,7 +33,7 @@ enum AlarmScheduler {
     /// Schedule (or replace) the alarm for a reminder.
     static func schedule(reminderID: String, title: String, at date: Date) async {
         cancel(reminderID: reminderID)
-        guard date > Date() else { return }
+        guard date > Date(), !DemoMode.isOn else { return }
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             await requestPermission()

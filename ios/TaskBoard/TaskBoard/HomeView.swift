@@ -10,11 +10,12 @@ struct HomeView: View {
     @EnvironmentObject private var store: ReminderStore
     @State private var showSettings = false
     @State private var showVoice = false
+    @State private var path: [Screen] = DemoMode.startScreen.map { [$0] } ?? []
 
     private let grid = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if store.access == .denied {
                     NoAccessView()
