@@ -289,7 +289,11 @@ struct TilePicker: View {
         LazyVGrid(columns: columns, spacing: 10) {
             ForEach(Category.allCases) { cat in
                 Button { selected = cat } label: {
-                    Text(cat.name)
+                    Label {
+                        Text(cat.name)
+                    } icon: {
+                        if selected == cat { Image(systemName: "checkmark") }
+                    }
                         .font(.system(size: 18, weight: .heavy))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -298,9 +302,8 @@ struct TilePicker: View {
                         .background(cat.color, in: RoundedRectangle(cornerRadius: 14))
                         .overlay(
                             RoundedRectangle(cornerRadius: 14)
-                                .stroke(Color.primary, lineWidth: selected == cat ? 4 : 0)
+                                .stroke(Color.primary, lineWidth: selected == cat ? 5 : 0)
                         )
-                        .opacity(selected == cat ? 1 : 0.45)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected == cat ? .isSelected : [])
