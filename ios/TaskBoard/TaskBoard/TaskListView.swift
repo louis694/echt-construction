@@ -78,10 +78,17 @@ struct TaskListView: View {
         .toolbar {
             if store.hasTicked(in: category) {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Clear ticked") {
+                    Button {
                         Task { await store.clearTicked(in: category) }
+                    } label: {
+                        Text("Clear ticked")
+                            .font(.system(size: 18, weight: .heavy))
+                            .foregroundStyle(category == nil ? Color.white : Color.black)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(category == nil ? Color.black : Color.hiVis, in: Capsule())
                     }
-                    .font(.system(size: 18, weight: .bold))
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -126,7 +133,7 @@ struct TaskRow: View {
                     if let due = item.due {
                         let late = !item.isDone && due < Date()
                         Label(When.short(due), systemImage: "alarm.fill")
-                            .foregroundStyle(late ? Color.red : Color.secondary)
+                            .foregroundStyle(late ? Color.red : Color.primary)
                     }
                     if showTile {
                         Text(item.category.name)

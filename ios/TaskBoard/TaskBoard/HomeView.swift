@@ -27,18 +27,7 @@ struct HomeView: View {
             .navigationDestination(for: Screen.self) { screen in
                 TaskListView(screen: screen)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: {
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundStyle(.primary)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Settings")
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .fullScreenCover(isPresented: $showVoice) { VoiceFlowView() }
@@ -64,12 +53,23 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal)
-                .padding(.top, 4)
+                .padding(.top, 8)
             }
 
-            TalkButton { showVoice = true }
-                .padding(.horizontal)
-                .padding(.bottom, 8)
+            HStack(spacing: 12) {
+                TalkButton { showVoice = true }
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 28, weight: .bold))
+                        .frame(width: 84, height: 84)
+                        .foregroundStyle(.primary)
+                        .background(Color(uiColor: .secondarySystemBackground), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Settings")
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 8)
         }
     }
 }
@@ -113,7 +113,7 @@ struct TodayTile: View {
         }
         .foregroundStyle(.black)
         .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
         .background(Color.hiVis, in: RoundedRectangle(cornerRadius: 22))
         .accessibilityElement(children: .combine)
     }
@@ -132,14 +132,14 @@ struct CategoryTile: View {
                     Spacer()
                     number
                 }
-                .frame(maxWidth: .infinity, minHeight: 92)
+                .frame(maxWidth: .infinity, minHeight: 52)
             } else {
                 VStack(alignment: .leading) {
                     name
                     Spacer(minLength: 0)
                     HStack { Spacer(); number }
                 }
-                .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
             }
         }
         .foregroundStyle(.white)
