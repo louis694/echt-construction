@@ -105,6 +105,16 @@ jobs:
           shot 4-jobs light -open jobs
           shot 5-jobs-dark dark -open jobs
 
+      - name: Print small copies into the log
+        if: always()
+        working-directory: ios/TaskBoard/shots
+        run: |
+          for f in *.png; do
+            sips -s format jpeg -s formatOptions 55 -Z 1000 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "@@SHOT ${f%.png}"
+            base64 -i "${f%.png}.jpg" | fold -w 2000 | sed 's/^/@@B64 /'
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
