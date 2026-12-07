@@ -77,7 +77,22 @@ done
 [ -n "$UDID" ] || stop "No iPhone found. Plug it in with a cable, unlock it, and tap Trust. Then run this again."
 ok "Found ${NAME:-your iPhone}"
 
-# 4. Build
+# 4. Keychain (the Mac signs the app with a certificate kept in your login keychain)
+say "Unlocking your keychain"
+KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
+echo "Type your Mac login password (the one that unlocks the Mac). Nothing shows as you type."
+if ! security unlock-keychain "$KEYCHAIN"; then
+  stop "That password didn't unlock the keychain.
+   - Try again with your Mac login password (not your Apple ID password).
+   - Changed your Mac password at some point? Try the old one.
+   - If none work: open Keychain Access → Keychain Access menu → Settings…
+     → Reset Default Keychains…, then restart the Mac and run this again.
+     (Passwords saved only on this Mac will need typing in again. iCloud Keychain is not affected.)"
+fi
+ok "Keychain unlocked"
+echo "If a box asks to use the keychain while building: type the same password and click 'Always Allow'."
+
+# 5. Build
 say "Building TaskBoard (first time takes a few minutes)"
 LOG="$TMP/build.log"
 xcodebuild build \
@@ -88,7 +103,11 @@ xcodebuild build \
   >"$LOG" 2>&1
 if ! grep -q "BUILD SUCCEEDED" "$LOG"; then
   grep -E "error:" "$LOG" | sort -u | head -15
-  if grep -qiE "developer mode" "$LOG"; then
+  if grep -qiE "errSecInternalComponent|User interaction is not allowed|keychain" "$LOG"; then
+    stop "The Mac couldn't use your keychain to sign the app.
+   Run this again. When a box asks for the keychain password, type your Mac login password
+   and click 'Always Allow' (it may ask 2–3 times)."
+  elif grep -qiE "developer mode" "$LOG"; then
     stop "Turn on Developer Mode on the iPhone: Settings → Privacy & Security → Developer Mode → On. It restarts. Then run this again."
   elif grep -qiE "bundle identifier|is not available|cannot be registered" "$LOG"; then
     stop "That app ID is taken. Run this again like this:
@@ -101,7 +120,7 @@ if ! grep -q "BUILD SUCCEEDED" "$LOG"; then
 fi
 ok "Built"
 
-# 5. Install and open
+# 6. Install and open
 say "Installing on ${NAME:-your iPhone}"
 APP="build/Build/Products/Debug-iphoneos/TaskBoard.app"
 xcrun devicectl device install app --device "$DEVICE_ID" "$APP" >"$TMP/install.log" 2>&1 \
