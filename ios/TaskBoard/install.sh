@@ -25,19 +25,37 @@ if ! xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1; then
 fi
 ok "$(xcodebuild -version | head -1)"
 
-# 2. Apple ID in Xcode
+# 2. Apple ID / signing team
 say "Checking your Apple ID in Xcode"
-TEAM_ID="${TEAM_ID:-}"
+TEAM_FILE="$HOME/.taskboard-team"
+PBX="TaskBoard.xcodeproj/project.pbxproj"
+find_team() {
+  local t=""
+  # a) remembered from a previous run
+  [ -s "$TEAM_FILE" ] && t=$(grep -Eo '^[A-Z0-9]{10}' "$TEAM_FILE" | head -1)
+  # b) the team you picked for this project in Xcode
+  [ -z "$t" ] && t=$(grep -Eo 'DEVELOPMENT_TEAM = "?[A-Z0-9]{10}' "$PBX" | grep -Eo '[A-Z0-9]{10}$' | head -1)
+  # c) Xcode's settings (the key moves between Xcode versions, so search all of them)
+  [ -z "$t" ] && t=$(defaults read com.apple.dt.Xcode 2>/dev/null \
+      | grep -Eio 'team_?id"? *= *"?[A-Z0-9]{10}' | grep -Eo '[A-Z0-9]{10}$' | head -1)
+  # d) an Apple Development signing certificate in the keychain
+  [ -z "$t" ] && t=$(security find-certificate -c "Apple Development" -p 2>/dev/null \
+      | openssl x509 -noout -subject 2>/dev/null | grep -Eo 'OU *= *[A-Z0-9]{10}' | grep -Eo '[A-Z0-9]{10}$' | head -1)
+  echo "$t"
+}
+TEAM_ID="${TEAM_ID:-$(find_team)}"
 if [ -z "$TEAM_ID" ]; then
-  TEAM_ID=$( { defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier 2>/dev/null
-               defaults read com.apple.dt.Xcode IDEProvisioningTeams 2>/dev/null; } \
-             | grep -Eo 'teamID = "?[A-Z0-9]{10}' | grep -Eo '[A-Z0-9]{10}$' | head -1)
+  open "TaskBoard.xcodeproj"
+  stop "I opened TaskBoard in Xcode. Pick your team there once:
+   1. In Xcode's left column, click the blue TaskBoard icon at the very top.
+   2. In the middle, click the 'Signing & Capabilities' tab.
+   3. Next to 'Team', choose your name (Personal Team).
+      Not in the list? Choose 'Add an Account…' and sign in there.
+   4. Come back here, press the up arrow key, then Return."
 fi
-if [ -z "$TEAM_ID" ]; then
-  open -a "$XCODE_APP"
-  stop "Xcode doesn't know your Apple ID yet. In Xcode: Xcode menu → Settings → Accounts → + → Apple ID → sign in.
-   Then close Settings and run this again."
-fi
+echo "$TEAM_ID" > "$TEAM_FILE"
+# Put the project file back as downloaded so future updates download cleanly.
+git checkout -q -- "$PBX" 2>/dev/null || true
 ok "Team $TEAM_ID"
 
 # 3. iPhone
