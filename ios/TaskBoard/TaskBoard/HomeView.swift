@@ -138,7 +138,7 @@ struct TodayCard: View {
                         ForEach(top) { item in
                             HStack(spacing: 8) {
                                 Circle()
-                                    .fill(item.category.color)
+                                    .fill(item.category.glyph)
                                     .frame(width: 9, height: 9)
                                 Text(item.title)
                                     .font(.system(size: 17, weight: .semibold))
@@ -182,7 +182,7 @@ struct CategoryTile: View {
         Group {
             if wide {
                 HStack(spacing: 12) {
-                    IconBadge(systemName: category.icon, color: category.color, wash: category.wash)
+                    IconBadge(systemName: category.icon, color: category.glyph, wash: category.wash)
                     Text(category.name)
                         .font(.system(size: 19, weight: .bold))
                     Spacer()
@@ -190,7 +190,7 @@ struct CategoryTile: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    IconBadge(systemName: category.icon, color: category.color, wash: category.wash)
+                    IconBadge(systemName: category.icon, color: category.glyph, wash: category.wash)
                     Spacer(minLength: 0)
                     countText
                     Text(category.name)

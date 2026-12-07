@@ -291,7 +291,7 @@ struct TilePicker: View {
                 let isOn = selected == cat
                 Button { selected = cat } label: {
                     HStack(spacing: 10) {
-                        IconBadge(systemName: cat.icon, color: cat.color, wash: cat.wash, size: 32)
+                        IconBadge(systemName: cat.icon, color: cat.glyph, wash: cat.wash, size: 32)
                         Text(cat.name)
                             .font(.system(size: 17, weight: .bold))
                             .lineLimit(1)
@@ -300,7 +300,7 @@ struct TilePicker: View {
                         if isOn {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 20))
-                                .foregroundStyle(cat.color)
+                                .foregroundStyle(cat.glyph)
                         }
                     }
                     .foregroundStyle(.primary)
@@ -309,7 +309,7 @@ struct TilePicker: View {
                     .background(isOn ? cat.wash : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(isOn ? cat.color : Color(uiColor: .separator), lineWidth: isOn ? 2.5 : 1)
+                            .stroke(isOn ? cat.glyph : Color(uiColor: .separator), lineWidth: isOn ? 2.5 : 1)
                     )
                 }
                 .buttonStyle(PressableStyle())

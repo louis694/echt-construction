@@ -10,8 +10,22 @@ enum Theme {
 }
 
 extension Category {
+    /// Icon / tick colour: the tile colour in light mode, a brighter version in dark mode.
+    var glyph: Color {
+        let base = UIColor(color)
+        let bright: UIColor
+        switch self {
+        case .jobs: bright = UIColor(red: 0.45, green: 0.65, blue: 1.00, alpha: 1)
+        case .quotes: bright = UIColor(red: 0.76, green: 0.56, blue: 1.00, alpha: 1)
+        case .money: bright = UIColor(red: 0.36, green: 0.84, blue: 0.47, alpha: 1)
+        case .admin: bright = UIColor(red: 0.72, green: 0.78, blue: 0.82, alpha: 1)
+        case .personal: bright = UIColor(red: 1.00, green: 0.46, blue: 0.66, alpha: 1)
+        }
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? bright : base })
+    }
+
     /// Pale wash of the tile colour, used behind icons and chips.
-    var wash: Color { color.opacity(0.13) }
+    var wash: Color { glyph.opacity(0.16) }
 }
 
 extension View {

@@ -119,13 +119,13 @@ extension TaskListView {
         let done = items.count - open
         return HStack(spacing: 10) {
             if let category {
-                IconBadge(systemName: category.icon, color: category.color, wash: category.wash, size: 30)
+                IconBadge(systemName: category.icon, color: category.glyph, wash: category.wash, size: 30)
             } else {
                 IconBadge(systemName: "sun.max.fill", color: .black, wash: .hiVis, size: 30)
             }
             Text(open == 0 ? "All done" : "\(open) to go")
                 .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color(uiColor: .label))
             if done > 0 {
                 Text("· \(done) done")
                     .font(.system(size: 17, weight: .semibold))
@@ -147,7 +147,7 @@ struct TaskRow: View {
             Button(action: onTick) {
                 Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 34, weight: .regular))
-                    .foregroundStyle(item.category.color)
+                    .foregroundStyle(item.category.glyph)
                     .contentTransition(.symbolEffect(.replace))
                     .symbolEffect(.bounce, value: item.isDone)
                     .frame(width: 50, height: 50)
@@ -176,7 +176,7 @@ struct TaskRow: View {
                             Text(item.category.name)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .foregroundStyle(item.category.color)
+                                .foregroundStyle(item.category.glyph)
                                 .background(item.category.wash, in: Capsule())
                         }
                     }
