@@ -176,6 +176,8 @@ final class ReminderStore: ObservableObject {
     }
 
     var todayOpenCount: Int { todayItems().filter { !$0.isDone }.count }
+    var todayDoneCount: Int { todayItems().filter { $0.isDone }.count }
+    var todayTotalCount: Int { todayItems().count }
 
     /// The three lines on the Today tile.
     var todayTopThree: [TaskItem] { Array(todayItems().filter { !$0.isDone }.prefix(3)) }

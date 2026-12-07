@@ -283,30 +283,37 @@ struct VoiceFlowView: View {
 /// Five big tile buttons. Tap one to choose where it goes.
 struct TilePicker: View {
     @Binding var selected: Category
-    private let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
+    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: 10) {
             ForEach(Category.allCases) { cat in
+                let isOn = selected == cat
                 Button { selected = cat } label: {
-                    Label {
+                    HStack(spacing: 10) {
+                        IconBadge(systemName: cat.icon, color: cat.color, wash: cat.wash, size: 32)
                         Text(cat.name)
-                    } icon: {
-                        if selected == cat { Image(systemName: "checkmark") }
+                            .font(.system(size: 17, weight: .bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Spacer(minLength: 0)
+                        if isOn {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 20))
+                                .foregroundStyle(cat.color)
+                        }
                     }
-                        .font(.system(size: 18, weight: .heavy))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .foregroundStyle(.white)
-                        .background(cat.color, in: RoundedRectangle(cornerRadius: 14))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14)
-                                .stroke(Color.primary, lineWidth: selected == cat ? 5 : 0)
-                        )
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(isOn ? cat.wash : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(isOn ? cat.color : Color(uiColor: .separator), lineWidth: isOn ? 2.5 : 1)
+                    )
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected == cat ? .isSelected : [])
+                .buttonStyle(PressableStyle())
+                .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
     }

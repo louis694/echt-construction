@@ -12,7 +12,6 @@ struct TaskListView: View {
     }
 
     private var title: String { category?.name ?? "Today" }
-    private var barColor: Color { category?.color ?? .hiVis }
     private var items: [TaskItem] {
         if let category { return store.items(in: category) }
         return store.todayItems()
@@ -20,6 +19,7 @@ struct TaskListView: View {
 
     var body: some View {
         List {
+            Section {
             ForEach(items) { item in
                 TaskRow(item: item, showTile: category == nil) {
                     tickCount += 1
@@ -53,9 +53,17 @@ struct TaskListView: View {
                         Label("Move to…", systemImage: "arrow.right.square")
                     }
                 }
+                .listRowBackground(Theme.card)
+                .listRowSeparatorTint(Color(uiColor: .separator).opacity(0.5))
+            }
+            } header: {
+                if !items.isEmpty { listHeader }
             }
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
+        .contentMargins(.top, 4, for: .scrollContent)
         .overlay {
             if items.isEmpty {
                 VStack(spacing: 12) {
@@ -72,9 +80,6 @@ struct TaskListView: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.large)
-        .toolbarBackground(barColor, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(category == nil ? .light : .dark, for: .navigationBar)
         .toolbar {
             if store.hasTicked(in: category) {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -82,17 +87,18 @@ struct TaskListView: View {
                         Task { await store.clearTicked(in: category) }
                     } label: {
                         Text("Clear ticked")
-                            .font(.system(size: 18, weight: .heavy))
-                            .foregroundStyle(category == nil ? Color.white : Color.black)
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(Color(uiColor: .systemBackground))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(category == nil ? Color.black : Color.hiVis, in: Capsule())
+                            .background(Color.primary, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
             }
         }
         .sensoryFeedback(.success, trigger: tickCount)
+        .animation(.snappy, value: items)
         .confirmationDialog("Move to", isPresented: Binding(
             get: { moving != nil },
             set: { if !$0 { moving = nil } }
@@ -106,56 +112,89 @@ struct TaskListView: View {
     }
 }
 
+extension TaskListView {
+    /// "3 to go · 1 done" under the title, with the tile's icon.
+    fileprivate var listHeader: some View {
+        let open = items.filter { !$0.isDone }.count
+        let done = items.count - open
+        return HStack(spacing: 10) {
+            if let category {
+                IconBadge(systemName: category.icon, color: category.color, wash: category.wash, size: 30)
+            } else {
+                IconBadge(systemName: "sun.max.fill", color: .black, wash: .hiVis, size: 30)
+            }
+            Text(open == 0 ? "All done" : "\(open) to go")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(.primary)
+            if done > 0 {
+                Text("· \(done) done")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .textCase(nil)
+        .padding(.bottom, 6)
+    }
+}
+
 struct TaskRow: View {
     let item: TaskItem
     let showTile: Bool
     let onTick: () -> Void
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             Button(action: onTick) {
                 Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundStyle(item.isDone ? Color.green : Color.primary)
-                    .frame(width: 56, height: 56)
+                    .font(.system(size: 34, weight: .regular))
+                    .foregroundStyle(item.category.color)
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: item.isDone)
+                    .frame(width: 50, height: 50)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(item.isDone ? "Ticked" : "Tick")
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(item.title)
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(size: 19, weight: .semibold))
                     .strikethrough(item.isDone)
                     .foregroundStyle(item.isDone ? .secondary : .primary)
 
-                HStack(spacing: 10) {
-                    if let due = item.due {
-                        let late = !item.isDone && due < Date()
-                        Label(When.short(due), systemImage: "alarm.fill")
-                            .foregroundStyle(late ? Color.red : Color.primary)
+                if item.due != nil || showTile {
+                    HStack(spacing: 6) {
+                        if let due = item.due {
+                            let late = !item.isDone && due < Date()
+                            Label(When.short(due), systemImage: "alarm.fill")
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .foregroundStyle(late ? Color.red : Color.primary)
+                                .background((late ? Color.red : Color.gray).opacity(0.13), in: Capsule())
+                        }
+                        if showTile {
+                            Text(item.category.name)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .foregroundStyle(item.category.color)
+                                .background(item.category.wash, in: Capsule())
+                        }
                     }
-                    if showTile {
-                        Text(item.category.name)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 2)
-                            .foregroundStyle(.white)
-                            .background(item.category.color, in: Capsule())
-                    }
+                    .font(.system(size: 14, weight: .bold))
+                    .opacity(item.isDone ? 0.5 : 1)
                 }
-                .font(.system(size: 16, weight: .bold))
             }
 
             Spacer(minLength: 0)
 
             if item.isTopThree {
                 Image(systemName: "star.fill")
-                    .font(.system(size: 22))
+                    .font(.system(size: 18))
                     .foregroundStyle(.orange)
                     .accessibilityLabel("Top 3")
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
     }
 }
 
@@ -173,20 +212,21 @@ struct AddBar: View {
     var body: some View {
         HStack(spacing: 10) {
             TextField("Add task", text: $text)
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: 19, weight: .semibold))
                 .padding(.horizontal, 16)
-                .frame(minHeight: 56)
-                .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16))
+                .frame(minHeight: 54)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
                 .focused($focused)
                 .submitLabel(.done)
                 .onSubmit(addTask)
 
             Button { askTime = true } label: {
                 Image(systemName: "alarm.fill")
-                    .font(.system(size: 26, weight: .bold))
-                    .frame(width: 56, height: 56)
+                    .font(.system(size: 22, weight: .bold))
+                    .frame(width: 54, height: 54)
                     .foregroundStyle(.black)
-                    .background(Color.hiVis, in: RoundedRectangle(cornerRadius: 16))
+                    .background(Color.hiVis, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .disabled(!hasText)
             .opacity(hasText ? 1 : 0.4)
@@ -194,10 +234,10 @@ struct AddBar: View {
 
             Button(action: addTask) {
                 Image(systemName: "plus")
-                    .font(.system(size: 28, weight: .heavy))
-                    .frame(width: 56, height: 56)
+                    .font(.system(size: 24, weight: .heavy))
+                    .frame(width: 54, height: 54)
                     .foregroundStyle(Color(uiColor: .systemBackground))
-                    .background(Color.primary, in: RoundedRectangle(cornerRadius: 16))
+                    .background(Color.primary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .disabled(!hasText)
             .opacity(hasText ? 1 : 0.4)
@@ -205,7 +245,7 @@ struct AddBar: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(Theme.background)
         .sheet(isPresented: $askTime) {
             TimePickerSheet(title: text) { date in
                 let title = text
