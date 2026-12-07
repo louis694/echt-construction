@@ -19,6 +19,10 @@ struct SettingsView: View {
                         }
                         .font(.system(size: 20, weight: .semibold))
                     } else {
+                        Link(destination: URL(string: "https://console.anthropic.com/settings/keys")!) {
+                            Label("Get a key", systemImage: "key.fill")
+                        }
+                        .font(.system(size: 20, weight: .bold))
                         SecureField("Paste key here", text: $keyText)
                             .font(.system(size: 20))
                             .textInputAutocapitalization(.never)
@@ -41,7 +45,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Claude key").font(.headline)
                 } footer: {
-                    Text("Get one at console.anthropic.com → API Keys. Stored in the iPhone Keychain.")
+                    Text("Only needed for Talk. Tap Get a key → log in → Create Key → Copy. Come back, tap Paste, then Save key. Stored safely in the iPhone Keychain.")
                 }
 
                 Section {
