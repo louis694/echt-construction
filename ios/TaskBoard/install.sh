@@ -102,7 +102,11 @@ xcodebuild build \
   DEVELOPMENT_TEAM="$TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CODE_SIGN_STYLE=Automatic \
   >"$LOG" 2>&1
 if ! grep -q "BUILD SUCCEEDED" "$LOG"; then
-  grep -E "error:" "$LOG" | sort -u | head -15
+  if grep -q "error:" "$LOG"; then
+    grep -E "error:" "$LOG" | sort -u | head -15
+  else
+    tail -20 "$LOG"
+  fi
   if grep -qiE "errSecInternalComponent|User interaction is not allowed|keychain" "$LOG"; then
     stop "The Mac couldn't use your keychain to sign the app.
    Run this again. When a box asks for the keychain password, type your Mac login password
