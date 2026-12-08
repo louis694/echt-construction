@@ -59,7 +59,29 @@ enum ClaudeParser {
         "additionalProperties": false,
     ]
 
-    static func parse(_ spoken: String) async throws -> ParsedVoice {
+    /// Claude if there's a key and it answers; otherwise the phone's own reader.
+    /// Never fails, so Talk always works.
+    static func parse(_ spoken: String) async -> ParsedVoice {
+        guard Keychain.apiKey != nil else { return local(spoken) }
+        do {
+            return try await parseWithClaude(spoken)
+        } catch {
+            return local(spoken)
+        }
+    }
+
+    static func local(_ spoken: String) -> ParsedVoice {
+        let r = LocalParser.parse(spoken)
+        return ParsedVoice(
+            isReminder: r.isReminder,
+            category: Category(rawValue: r.tile) ?? .jobs,
+            title: r.title,
+            day: r.day,
+            due: r.due
+        )
+    }
+
+    static func parseWithClaude(_ spoken: String) async throws -> ParsedVoice {
         guard let key = Keychain.apiKey else { throw ParseError.noKey }
 
         let now = Date()

@@ -43,9 +43,9 @@ struct SettingsView: View {
                         .disabled(keyText.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 } header: {
-                    Text("Claude key").font(.headline)
+                    Text("Claude key (optional)").font(.headline)
                 } footer: {
-                    Text("Only needed for Talk. Tap Get a key → log in → Create Key → Copy. Come back, tap Paste, then Save key. Stored safely in the iPhone Keychain.")
+                    Text("Optional. Talk already works without a key. A key lets Claude understand longer, messier sentences. Tap Get a key → Create Key → Copy, then Paste and Save key here.")
                 }
 
                 Section {

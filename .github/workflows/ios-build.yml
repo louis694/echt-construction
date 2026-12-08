@@ -45,6 +45,20 @@ jobs:
           grep -q "BUILD SUCCEEDED" build.log
           test -d build/Build/Products/Debug-iphoneos/TaskBoard.app
 
+  voice-reader:
+    name: Check the no-key voice reader
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run sample sentences
+        working-directory: ios/TaskBoard
+        env:
+          TZ: Australia/Sydney
+        run: |
+          cat TaskBoard/LocalParser.swift Checks/LocalParserCheck.swift > "$RUNNER_TEMP/check.swift"
+          swift "$RUNNER_TEMP/check.swift"
+
   screenshots:
     name: Simulator screenshots
     runs-on: macos-15

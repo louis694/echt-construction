@@ -175,9 +175,6 @@ struct VoiceFlowView: View {
                     .multilineTextAlignment(.center)
             }
             Spacer()
-            if Keychain.apiKey == nil {
-                BigSaveButton(label: "Settings") { showSettings = true }
-            }
             BigSaveButton(label: "Try again") { Task { await begin() } }
             if !heard.isEmpty {
                 // No signal on site? Keep what you said as a plain task.
@@ -212,10 +209,6 @@ struct VoiceFlowView: View {
             phase = .confirm
             return
         }
-        guard Keychain.apiKey != nil else {
-            phase = .failed(ParseError.noKey.errorDescription ?? "")
-            return
-        }
         phase = .listening
         await speech.start()
         if let problem = speech.problem { phase = .failed(problem) }
@@ -229,24 +222,20 @@ struct VoiceFlowView: View {
         }
         phase = .thinking
         Task {
-            do {
-                let parsed = try await ClaudeParser.parse(heard)
-                title = parsed.title
-                category = parsed.category
-                isReminder = parsed.isReminder
-                day = parsed.day
-                due = parsed.due
-                // Hard rule: a reminder needs a time in the future. If not, ask.
-                if parsed.isReminder, parsed.due.map({ $0 <= Date() }) ?? true {
-                    needsTime = true
-                    pickedTime = defaultTime(on: parsed.day)
-                } else {
-                    needsTime = false
-                }
-                phase = .confirm
-            } catch {
-                phase = .failed(error.localizedDescription)
+            let parsed = await ClaudeParser.parse(heard)
+            title = parsed.title
+            category = parsed.category
+            isReminder = parsed.isReminder
+            day = parsed.day
+            due = parsed.due
+            // Hard rule: a reminder needs a time in the future. If not, ask.
+            if parsed.isReminder, parsed.due.map({ $0 <= Date() }) ?? true {
+                needsTime = true
+                pickedTime = defaultTime(on: parsed.day)
+            } else {
+                needsTime = false
             }
+            phase = .confirm
         }
     }
 
